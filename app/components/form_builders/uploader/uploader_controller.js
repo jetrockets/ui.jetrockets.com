@@ -24,6 +24,7 @@ export default class UploaderController extends Controller {
   #s3Ready = null
   #form = null
   #submitBlocked = false
+  #adopting = false
 
   connect () {
     this.uppy = new Uppy({ autoProceed: false, restrictions: this.#restrictions() })
@@ -38,14 +39,20 @@ export default class UploaderController extends Controller {
     this.uppy.use(DropTarget, { target: this.element, onDrop: this.#handleDrop })
     this.element.addEventListener('dragenter', this.#handleDragEnter)
     this.element.addEventListener('dragleave', this.#handleDragLeave)
+    document.addEventListener('turbo:morph', this.#handleMorph)
+
+    this.#adoptSelectedFiles()
   }
 
   disconnect () {
     this.#form?.removeEventListener('submit', this.#handleSubmit)
     this.element.removeEventListener('dragenter', this.#handleDragEnter)
     this.element.removeEventListener('dragleave', this.#handleDragLeave)
+    document.removeEventListener('turbo:morph', this.#handleMorph)
     this.#previews.forEach((url) => URL.revokeObjectURL(url))
     this.#previews.clear()
+
+    this.uppy.off('file-removed', this.#handleFileRemoved)
     this.uppy.destroy()
   }
 
@@ -114,11 +121,11 @@ export default class UploaderController extends Controller {
   }
 
   #handleFilesAdded = (files) => {
+    if (!this.#adopting) this.dispatch('added', { detail: { files } })
     if (!this.multipleValue) this.#keepOnly(files[files.length - 1])
 
     this.#render()
     this.#syncInput()
-    this.dispatch('added', { detail: { files } })
 
     if (this.#s3Ready) this.#upload()
   }
@@ -172,6 +179,20 @@ export default class UploaderController extends Controller {
 
   #uploadsComplete () {
     return this.uppy.getFiles().every(({ progress }) => progress.uploadComplete)
+  }
+
+  #adoptSelectedFiles () {
+    this.#render()
+    this.#syncUploads()
+
+    this.#adopting = true
+    this.select()
+    this.#adopting = false
+  }
+
+  #handleMorph = () => {
+    this.#render()
+    this.#syncInput()
   }
 
   #keepOnly (file) {
