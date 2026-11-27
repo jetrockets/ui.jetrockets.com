@@ -84,7 +84,24 @@
     @apply text-xs text-muted-foreground;
   }
 
-  .uploader__remove {
+  .uploader__file_progress {
+    @apply block h-1 mt-1 overflow-hidden rounded-full bg-muted;
+  }
+
+  .uploader__file_progress_bar {
+    @apply block h-full transition-[width] bg-primary;
+  }
+
+  .uploader__file-failed {
+    @apply border-destructive-border bg-destructive-soft;
+  }
+
+  .uploader__file-failed .uploader__file_meta {
+    @apply text-destructive-soft-foreground;
+  }
+
+  .uploader__remove,
+  .uploader__retry {
     @apply inline-flex items-center p-1.5 ml-auto transition-colors bg-transparent rounded-full cursor-pointer outline-0;
     @apply text-muted-foreground hover:bg-accent hover:text-accent-foreground;
     @apply focus-visible:ring-3 focus-visible:ring-ring;

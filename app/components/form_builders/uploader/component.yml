@@ -11,6 +11,7 @@ usage: |
     <%= f.uploader :avatar, accept: "image/*", max_file_size: 8.megabytes %>
     <%= f.uploader :documents, multiple: true, max_files: 5 %>
     <%= f.uploader :report, variant: :button %>
+    <%= f.uploader :attachments, multiple: true, s3_endpoint: "/uploads" %>
   <% end %>
 
 accepts_html_attributes: true
@@ -67,6 +68,20 @@ props:
     type: String
     default: '"Choose file", or "Choose files" when multiple'
     description: "Label of the trigger button. Only used by the `:button` variant."
+
+  - name: s3_endpoint
+    type: String
+    default: "nil"
+    description: >-
+      Upload files straight to S3 as soon as they are added. The form then submits the S3 object key of each
+      file in a hidden field instead of the file, and waits for pending uploads before it submits.
+      Emits `uploader:uploaded` and `uploader:failed`.
+      Your app provides a Companion-compatible signing endpoint:
+      `GET {endpoint}/s3/params` must return a presigned POST (`{ url, fields: { key, ... } }`), not a presigned PUT;
+      files over 100 MB use multipart, so `{endpoint}/s3/multipart` routes are needed as well.
+      These requests carry no CSRF token, so a Rails controller serving them must skip forgery protection.
+      The bucket CORS must allow `POST` (and `PUT` for multipart) from your origin and expose the `ETag` header.
+      Submitted keys come from the browser: check them on the server (expected prefix, object exists) before attaching.
 
   - name: label
     type: String | false
@@ -147,4 +162,13 @@ examples:
       <%= form_with model: user, url: root_path do |f| %>
         <%= f.uploader :avatar, accept: "image/*" %>
         <%= f.uploader :avatar, error: "This field has a custom error" %>
+      <% end %>
+
+  - name: Direct Upload to S3
+    preview: false
+    code: |
+      <%# Needs a signing endpoint in your app, see the s3_endpoint prop above. %>
+      <%# The form submits attachments[] with the S3 key of each file instead of the files. %>
+      <%= form_with model: @message do |f| %>
+        <%= f.uploader :attachments, multiple: true, s3_endpoint: "/uploads", max_file_size: 50.megabytes %>
       <% end %>

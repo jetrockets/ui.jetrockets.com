@@ -7,7 +7,7 @@ class FormBuilders::Uploader::Component < ApplicationComponent
 
   def initialize(name:, id: nil, variant: DEFAULT_VARIANT, size: DEFAULT_SIZE, multiple: false, accept: nil,
                  max_file_size: nil, max_files: nil, disabled: false, required: false, errored: false,
-                 prompt: nil, caption: nil, button_label: nil, **options)
+                 prompt: nil, caption: nil, button_label: nil, s3_endpoint: nil, **options)
     super()
     @name = name
     @id = id
@@ -23,6 +23,7 @@ class FormBuilders::Uploader::Component < ApplicationComponent
     @prompt = prompt
     @caption = caption
     @button_label = button_label
+    @s3_endpoint = s3_endpoint
     @options = options
   end
 
@@ -30,6 +31,10 @@ class FormBuilders::Uploader::Component < ApplicationComponent
 
   def dropzone?
     @variant == :dropzone
+  end
+
+  def s3?
+    @s3_endpoint.present?
   end
 
   def prompt
@@ -68,14 +73,18 @@ class FormBuilders::Uploader::Component < ApplicationComponent
       uploader_disabled_value: @disabled,
       uploader_max_file_size_value: @max_file_size,
       uploader_max_files_value: (@max_files if @multiple),
-      uploader_allowed_file_types_value: @accept&.split(",")&.map(&:strip)&.to_json
+      uploader_allowed_file_types_value: @accept&.split(",")&.map(&:strip)&.to_json,
+      uploader_s3_endpoint_value: (@s3_endpoint if s3?),
+      uploader_name_value: (@name if s3?)
     }.compact.merge(@options.delete(:data) || {})
   end
 
+  # With S3 the file itself is never submitted. The input loses its name: the form gets
+  # one hidden field per uploaded file instead, filled in by uploader_controller.js.
   def input_options
     {
       type: "file",
-      name: @name,
+      name: (@name unless s3?),
       id: @id,
       class: "uploader__input",
       multiple: @multiple,

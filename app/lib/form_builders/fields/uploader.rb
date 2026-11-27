@@ -7,7 +7,7 @@ module FormBuilders
       end
 
       def render
-        @form_builder.multipart = true
+        @form_builder.multipart = true unless @options[:s3_endpoint]
 
         @template.render(FormBuilders::Uploader::Component.new(**component_options))
       end
