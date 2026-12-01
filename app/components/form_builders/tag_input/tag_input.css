@@ -22,8 +22,9 @@
   --tag-remove-btn-color: currentColor;
   --tag-remove-btn-bg--hover: currentColor;
   --input-color: var(--color-foreground);
-  --placeholder-color: var(--color-muted-foreground);
-  --placeholder-color-focus: var(--color-muted-foreground);
+  /* The placeholder colour @tailwindcss/forms gives .form__field */
+  --placeholder-color: var(--color-gray-500, oklch(0.551 0.027 264.364));
+  --placeholder-color-focus: var(--color-gray-500, oklch(0.551 0.027 264.364));
 
   /*
    * Height and text size follow .form__field (40px, 14px). align-content overrides Tagify's
@@ -45,7 +46,13 @@
   cursor: text;
 }
 
+/*
+ * Same as .form__field:focus: a darker 1px border plus the 3px ring. The border is set here because
+ * `.tagify.tag_input` above outranks Tagify's own `.tagify--focus` rule for --tags-border-color.
+ */
 .tagify.tag_input.tagify--focus {
+  --tags-border-color: var(--tags-focus-border-color);
+
   box-shadow: 0 0 0 3px var(--color-ring);
 }
 
