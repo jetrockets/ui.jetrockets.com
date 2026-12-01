@@ -10,6 +10,9 @@ import { events } from '../utils/easepick/events'
 import isMobile from '~/utils/navigator'
 import { capitalize, kebabCase } from '~/utils/string'
 
+// Deprecated: the Easepick library (https://github.com/easepick/easepick) is archived and no
+// longer maintained, last release 1.2.1 in February 2023. Kept working until a maintained date
+// picker replaces it — see app/lib/form_builders/fields/easepick.rb.
 export default class EasepickController extends Controller {
   static targets = ['elementStart', 'elementEnd']
 

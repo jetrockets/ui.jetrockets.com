@@ -16,6 +16,16 @@
 <% end %>
 
 <article class="flex flex-col gap-12">
+  <%= ui.alert variant: :warning do %>
+    <%= ui.alert_icon "exclamation-triangle", size: 5 %>
+    <%= ui.alert_title "Deprecated" %>
+    <%= ui.alert_description do %>
+      The <%= link_to "Easepick library", "https://github.com/easepick/easepick", class: "underline", target: "_blank", rel: "noopener noreferrer" %>
+      is archived and no longer maintained: its last release, 1.2.1, came out in February 2023.
+      The field keeps working, but it will not get fixes. We are looking for a maintained alternative to replace it.
+    <% end %>
+  <% end %>
+
   <%= render_component_preview("easepick") %>
 
   <section class="flex flex-col gap-4">
