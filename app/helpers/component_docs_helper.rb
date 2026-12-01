@@ -21,7 +21,25 @@ module ComponentDocsHelper
     usage = docs&.fetch("usage", nil)
     return nil if usage.blank?
 
-    render_code_block(usage.strip)
+    safe_join([render_component_dependencies(component_name), render_code_block(usage.strip)].compact)
+  end
+
+  # Packages a component needs on top of Rails, Turbo and Stimulus, listed under `dependencies`
+  # in its component.yml (`npm:` and `gem:` lists of names). Versions are read from package.json
+  # and the bundle, so the page shows what this app actually runs.
+  def render_component_dependencies(component_name)
+    dependencies = component_docs(component_name)&.fetch("dependencies", nil)
+    return nil if dependencies.blank?
+
+    packages = Array(dependencies["npm"]).map { |name| npm_dependency(name) } +
+               Array(dependencies["gem"]).map { |name| gem_dependency(name) }
+
+    content_tag :div, class: "flex flex-wrap items-center gap-2 text-sm" do
+      concat content_tag(:span, "Requires", class: "text-muted-foreground")
+      packages.each do |label, url|
+        concat link_to(ui.badge(label, size: :md, class: "font-mono font-medium"), url, target: "_blank", rel: "noopener noreferrer")
+      end
+    end
   end
 
   def render_component_examples(component_name)
@@ -150,6 +168,20 @@ module ComponentDocsHelper
   end
 
   private
+
+  def npm_dependency(name)
+    version = package_json.dig("dependencies", name) || package_json.dig("devDependencies", name)
+    [[name, version].compact.join(" "), "https://www.npmjs.com/package/#{name}"]
+  end
+
+  def gem_dependency(name)
+    version = Gem.loaded_specs[name]&.version
+    [[name, version].compact.join(" "), "https://rubygems.org/gems/#{name}"]
+  end
+
+  def package_json
+    @package_json ||= JSON.parse(Rails.root.join("package.json").read)
+  end
 
   def render_code_block(code)
     content_tag(:div, class: "relative group") do

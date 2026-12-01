@@ -16,6 +16,11 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - "@easepick/bundle"
+    - imask
+
 props:
   - name: size
     type: Symbol

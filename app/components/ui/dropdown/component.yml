@@ -32,6 +32,11 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - "@floating-ui/dom"
+    - stimulus-use
+
 content:
   description: "dropdown_trigger and dropdown_menu components."
 

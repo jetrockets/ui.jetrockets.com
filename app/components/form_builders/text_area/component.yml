@@ -14,6 +14,10 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - stimulus-textarea-autogrow
+
 props:
   - name: rows
     type: Integer

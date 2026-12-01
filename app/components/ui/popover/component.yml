@@ -27,6 +27,11 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - "@floating-ui/dom"
+    - stimulus-use
+
 content:
   description: "popover_trigger and popover_content components."
 

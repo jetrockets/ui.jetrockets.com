@@ -16,6 +16,12 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - "@uppy/core"
+    - "@uppy/drop-target"
+    - "@uppy/aws-s3"
+
 props:
   - name: variant
     type: Symbol
