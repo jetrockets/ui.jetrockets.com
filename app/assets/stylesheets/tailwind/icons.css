@@ -334,6 +334,7 @@
   .icon-signal-slash { --svg: url("/images/icons/signal-slash.svg") };
   .icon-signal { --svg: url("/images/icons/signal.svg") };
   .icon-slash { --svg: url("/images/icons/slash.svg") };
+  .icon-sortable { --svg: url("/images/icons/sortable.svg") };
   .icon-sparkles { --svg: url("/images/icons/sparkles.svg") };
   .icon-speaker-wave { --svg: url("/images/icons/speaker-wave.svg") };
   .icon-speaker-x-mark { --svg: url("/images/icons/speaker-x-mark.svg") };
