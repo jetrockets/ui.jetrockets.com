@@ -43,11 +43,12 @@ Each component follows a consistent pattern:
 
 ```
 app/components/ui/[component_name]/
-├── component.rb          # Main component class
-├── component.html.erb    # Template (when needed)
-├── component.css         # Component-specific styles
-├── component_controller.js # Stimulus controller (when needed)
-└── [nested_components]/  # Sub-components
+├── component.rb                  # Main component class
+├── component.html.erb            # Template (when needed)
+├── [component_name].css          # Component-specific styles
+├── [component_name]_controller.js # Stimulus controller (when needed)
+├── component.yml                 # Docs: props, slots, examples
+└── [slot]_component.rb           # Sub-components
 ```
 
 ### Key Features
@@ -165,7 +166,7 @@ end
 ### Styling Guidelines
 - Use TailwindCSS utilities for basic styling
 - Create component-specific CSS for complex interactions
-- Follow BEM-like naming for component CSS classes
+- Follow the BEM naming in [docs/bem.md](docs/bem.md) for component CSS classes
 - Maintain responsive design principles
 
 ## 🔧 Development Commands
@@ -198,9 +199,9 @@ bundle exec erb_lint         # ERB template linting
 ```
 app/
 ├── components/ui/           # UI component library (one folder per component)
-│   ├── btn/                # Each component: component.rb, component.css,
-│   ├── card/               # component.yml, plus *_component.rb sub-components
-│   └── .../                # and component_controller.js when interactive
+│   ├── btn/                # Each component: component.rb, component.yml, styles,
+│   ├── card/               # *_component.rb sub-components, and a Stimulus
+│   └── .../                # controller when interactive
 ├── assets/
 │   ├── controllers/        # Stimulus controllers
 │   ├── entrypoints/        # Vite entry points
