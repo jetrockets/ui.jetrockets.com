@@ -7,6 +7,9 @@ class Ui::Dialog::Component < ApplicationComponent
 
   EDGE_POSITIONS = %i[left right top bottom].freeze
 
+  FRAME_ID = "dialog"
+  FRAME_PATTERN = /\A#{FRAME_ID}(-\d+)?\z/
+
   def initialize(title: nil, subtitle: nil, position: DEFAULT_POSITION, size: DEFAULT_SIZE, id: nil, closable: true, dismissible: true, swipe: true)
     super()
     @title = title
@@ -47,7 +50,7 @@ class Ui::Dialog::Component < ApplicationComponent
     # The dialog shell around this frame is created client-side by DialogsController
     # before Turbo navigates the frame — see app/components/ui/dialog/dialogs_controller.js.
     if helpers.turbo_frame_request?
-      turbo_frame_tag :dialog do
+      turbo_frame_tag frame_id do
         yield
       end
     # Not a Turbo Frame request (direct visit, new tab) — render as a plain page section.
@@ -56,6 +59,14 @@ class Ui::Dialog::Component < ApplicationComponent
         yield
       end
     end
+  end
+
+  # DialogsController renames the adopted frame to "dialog-N" once it loads, so a form inside
+  # an open dialog that re-renders (422) asks for that id. Answer the frame that was requested,
+  # or Turbo fires turbo:frame-missing and the dialog closes instead of showing the errors.
+  def frame_id
+    requested = helpers.turbo_frame_request_id.to_s
+    requested.match?(FRAME_PATTERN) ? requested : FRAME_ID
   end
 
   def dialog_tag(options = {})
