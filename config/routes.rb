@@ -50,6 +50,10 @@ Rails.application.routes.draw do
     get "breadcrumbs"
     get "divider"
     get "sidebar"
+    get "sortable"
+    # Stand-ins for an app's reorder endpoint in the Sortable examples
+    post "sortable/reorder"
+    post "sortable/reject"
     get "stepper"
     get "timeline"
     get "stat"

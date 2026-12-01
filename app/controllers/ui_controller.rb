@@ -98,6 +98,9 @@ class UiController < ApplicationController
   def sidebar
   end
 
+  def sortable
+  end
+
   def stepper
   end
 

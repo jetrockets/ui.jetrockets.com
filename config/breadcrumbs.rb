@@ -177,6 +177,10 @@ crumb :ui_sidebar do
   link "Sidebar", ui_sidebar_path
 end
 
+crumb :ui_sortable do
+  link "Sortable", ui_sortable_path
+end
+
 crumb :ui_stepper do
   link "Stepper", ui_stepper_path
 end

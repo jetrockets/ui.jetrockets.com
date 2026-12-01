@@ -1,0 +1,45 @@
+@reference "~/entrypoints/tailwind.css";
+
+@layer components {
+  /* Without a handle the whole item starts a drag */
+  .sortable:not(:has(.sortable__handle)) .sortable__item {
+    @apply cursor-grab;
+  }
+
+  .sortable__handle {
+    @apply inline-flex shrink-0 cursor-grab text-muted-foreground transition-colors select-none;
+    @apply hover:text-foreground;
+    touch-action: none;
+  }
+
+  .sortable__item-chosen,
+  .sortable__item-chosen .sortable__handle {
+    @apply cursor-grabbing;
+  }
+
+  /* The place the item will land */
+  .sortable__item-ghost {
+    @apply opacity-40;
+  }
+
+  /* The item under the pointer in SortableJS's fallback drag, which Safari always uses */
+  .sortable__item-fallback {
+    box-shadow: 0 0 20px 0 rgb(0 0 0 / 0.2);
+  }
+
+  /*
+   * The fallback drag moves a clone of the item. SortableJS sets pointer-events: none on the
+   * clone, but a child with pointer-events: auto re-enables hit-testing on itself, so the clone
+   * stays under the cursor, the rows underneath are never reached and the item always drops to
+   * the bottom. Neutralise pointer events across the whole clone.
+   */
+  .sortable__item-fallback,
+  .sortable__item-fallback * {
+    pointer-events: none !important;
+  }
+
+  /* The clone is appended to the list, so in a divided list the last item would grow a border */
+  .list--divided .list__item:has(+ .sortable__item-fallback:last-child) {
+    @apply border-b-0;
+  }
+}
