@@ -1,4 +1,4 @@
-<%= turbo_frame_tag :flash, class: "fixed flex flex-col items-end space-y-2 top-3 left-3 right-3 md:left-auto md:w-fit md:h-fit z-[100]", target: :_top, refresh: :morph do %>
+<%= turbo_frame_tag :flash, class: "fixed flex flex-col items-end space-y-2 top-3 left-3 right-3 md:left-auto md:w-fit md:h-fit z-[100]", target: :_top, refresh: :morph, role: "status", aria: { live: "polite", atomic: false } do %>
   <% flash.each do |key, message| %>
     <% next if message.blank? %>
 
