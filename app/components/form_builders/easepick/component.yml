@@ -1,5 +1,7 @@
 name: Easepick
-description: Enhanced date picker field with powerful calendar functionality using the Easepick library.
+description: >-
+  Deprecated: the Easepick library is archived and no longer maintained, a replacement is being chosen.
+  Enhanced date picker field with powerful calendar functionality using the Easepick library.
 
 preview: |
   <%= form_with url: root_path do |f| %>

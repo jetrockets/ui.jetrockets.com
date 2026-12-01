@@ -12,17 +12,18 @@ export default class ChoicesController extends Controller {
 
   connect () {
     this.#setup()
-    document.addEventListener('turbo:morph', this.reload.bind(this))
-    this.selectTarget.addEventListener('enable', this.enable.bind(this))
+    document.addEventListener('turbo:morph', this.reload)
+    this.selectTarget.addEventListener('enable', this.enable)
   }
 
   disconnect () {
+    // Outside the try: this one lives on document, so it must come off even if the rest throws.
+    document.removeEventListener('turbo:morph', this.reload)
+
     try {
       this.choices.destroy()
 
-      document.removeEventListener('turbo:morph', this.reload.bind(this))
-
-      this.selectTarget.removeEventListener('enable', this.enable.bind(this))
+      this.selectTarget.removeEventListener('enable', this.enable)
       if (this.input && this.searchPath) {
         this.input.removeEventListener('input', this.#search)
       }
@@ -30,14 +31,16 @@ export default class ChoicesController extends Controller {
     } catch {}
   }
 
-  reload () {
+  // Arrow functions: both are passed as event listeners, and removeEventListener only works
+  // with the same function reference that was added.
+  reload = () => {
     if (this.choices) {
       this.choices.destroy()
       this.#setup()
     }
   }
 
-  enable () {
+  enable = () => {
     this.choices.enable()
   }
 
@@ -189,7 +192,7 @@ export default class ChoicesController extends Controller {
 
   #dropdownFooterTemplate () {
     return `
-      <a href="${this.newPath}" data-turbo-frame="drawer" class="choices__item choices__item--choice flex items-center gap-2 hover:bg-accent" tabindex="-1">
+      <a href="${this.newPath}" data-turbo-frame="dialog" data-dialog-position="right" class="choices__item choices__item--choice flex items-center gap-2 hover:bg-accent" tabindex="-1">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M2.8125 9H15.1875" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M9 2.8125V15.1875" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

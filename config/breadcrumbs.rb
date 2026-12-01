@@ -57,8 +57,8 @@ crumb :ui_clipboard do
   link "Clipboard", ui_clipboard_path
 end
 
-crumb :ui_drawer do
-  link "Drawer", ui_drawer_path
+crumb :ui_dialog do
+  link "Dialog", ui_dialog_path
 end
 
 crumb :ui_dropdown do
@@ -117,12 +117,12 @@ crumb :ui_form_builders_easepick do
   link "Easepick", ui_form_builders_easepick_path
 end
 
-crumb :ui_icon do
-  link "Icon", ui_icon_path
+crumb :ui_form_builders_uploader do
+  link "Uploader", ui_form_builders_uploader_path
 end
 
-crumb :ui_modal do
-  link "Modal", ui_modal_path
+crumb :ui_icon do
+  link "Icon", ui_icon_path
 end
 
 crumb :ui_pagy do
@@ -191,6 +191,10 @@ end
 
 crumb :ui_navbar do
   link "Navbar", ui_navbar_path
+end
+
+crumb :ui_chat do
+  link "Chat", ui_chat_path
 end
 
 # Kit breadcrumbs

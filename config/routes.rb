@@ -29,15 +29,15 @@ Rails.application.routes.draw do
     get "badge"
     get "button"
     get "card"
+    get "chat"
     get "clipboard"
-    get "drawer"
+    get "dialog"
     get "dropdown"
     get "empty"
     get "flash_message"
     get "group"
     get "header"
     get "icon"
-    get "modal"
     get "pagy"
     get "popover"
     get "spinner"
@@ -72,6 +72,7 @@ Rails.application.routes.draw do
       get "radio_button"
       get "toggler"
       get "easepick"
+      get "uploader"
     end
   end
 
