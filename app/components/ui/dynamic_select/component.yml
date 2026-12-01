@@ -1,0 +1,152 @@
+name: DynamicSelect
+description: Reload part of a form when a field changes. The chosen value goes to the server, which answers with a Turbo Stream that refills a select or updates a container.
+
+preview: |
+  <%= form_with url: root_path do |f| %>
+    <%= ui.dynamic_select url: states_path, param: :country_code do %>
+      <%= f.choices :country, [["United States", "US"], ["Canada", "CA"], ["Germany", "DE"], ["Australia", "AU"]],
+                    { include_blank: "Select a country…" }, { data: { action: "change->dynamic-select#change" } } %>
+      <%= f.choices :state, [], { include_blank: "Select a country first" },
+                    { data: { dynamic_select_target: "select", action: "dynamic-select:loaded->choices#reload" } } %>
+    <% end %>
+  <% end %>
+
+usage: |
+  <%= form_with model: @address do |f| %>
+    <%= ui.dynamic_select url: states_path, param: :country_code do %>
+      <%= f.select :country, countries, {}, { data: { action: "change->dynamic-select#change" } } %>
+      <%= f.select :state, [], {}, { data: { dynamic_select_target: "select" } } %>
+    <% end %>
+  <% end %>
+
+  <%# With f.choices, the dependent select also takes action: "dynamic-select:loaded->choices#reload" %>
+
+  <%# app/views/states/index.turbo_stream.erb, for GET /states?country_code=US&target=address_state %>
+  <%= turbo_stream.update params[:target] do %>
+    <option value="">Select a state…</option>
+    <%= options_for_select(states_for(params[:country_code])) %>
+  <% end %>
+
+accepts_html_attributes: true
+
+dependencies:
+  npm:
+    - "@rails/request.js"
+
+content:
+  description: "The field that drives the reload and the targets it updates. The wrapper is display: contents, so the fields stay in the form's own layout."
+
+props:
+  - name: url
+    type: String
+    default: "nil"
+    description: >-
+      Endpoint that answers with a Turbo Stream. It gets a GET with the chosen value as `param`, the id of the
+      `select` target as `target` and the id of the `container` target as `container`.
+
+  - name: param
+    type: String | Symbol
+    default: "nil"
+    description: Name of the query parameter that carries the chosen value.
+
+  - name: 'data-action="change->dynamic-select#change"'
+    type: Action
+    default: "—"
+    description: >-
+      On the field that drives the reload: a select, a radio button or an element around a group of them, a
+      button with a `value`, or a Choices select.
+
+  - name: 'data-dynamic-select-target="select"'
+    type: Target
+    default: "—"
+    description: >-
+      The select the server refills. It gets an id if it has none. A Choices select also needs
+      `dynamic-select:loaded->choices#reload` in its actions to pick up the new options.
+
+  - name: 'data-dynamic-select-target="container"'
+    type: Target
+    default: "—"
+    description: Any element the server updates, addressed by its id. It gets an id if it has none.
+
+  - name: 'data-action="change->dynamic-select#fillTitle"'
+    type: Action
+    default: "—"
+    description: >-
+      Copies the chosen option's label into the `title` target (`data-dynamic-select-target="title"`), unless
+      something is typed there already. Needs no `url`.
+
+  - name: "dynamic-select:loaded"
+    type: Event
+    default: "—"
+    description: Dispatched on the `select` target, or on the wrapper without one, once the Turbo Stream is rendered. It bubbles.
+
+examples:
+  - name: Native Selects
+    description: Plain selects need no reload action, the new options show as soon as the stream is rendered.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= ui.dynamic_select url: states_path, param: :country_code do %>
+          <%= f.select :office_country, [["United States", "US"], ["Canada", "CA"], ["Germany", "DE"], ["Australia", "AU"]],
+                       { include_blank: "Select a country…" }, { label: "Country", data: { action: "change->dynamic-select#change" } } %>
+          <%= f.select :office_state, [], { include_blank: "Select a country first" }, { label: "State", data: { dynamic_select_target: "select" } } %>
+        <% end %>
+      <% end %>
+
+  - name: Radio Buttons
+    description: The action can sit on an element around the radio buttons, since change events bubble.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= ui.dynamic_select url: states_path, param: :country_code do %>
+          <div data-action="change->dynamic-select#change">
+            <%= f.radio_buttons_collection :shipping_country, [["US", "United States"], ["CA", "Canada"], ["MX", "Mexico"]], :first, :last %>
+          </div>
+          <%= f.select :shipping_state, [], { include_blank: "Select a country first" }, { data: { dynamic_select_target: "select" } } %>
+        <% end %>
+      <% end %>
+
+  - name: Buttons
+    description: A button sends its `value`, so tabs or a button group can drive the reload too.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= ui.dynamic_select url: states_path, param: :country_code do %>
+          <div class="flex flex-wrap gap-2">
+            <% { "US" => "United States", "CA" => "Canada", "AU" => "Australia" }.each do |code, name| %>
+              <%= ui.btn name, type: :button, value: code, variant: :secondary, data: { action: "dynamic-select#change" } %>
+            <% end %>
+          </div>
+          <%= f.select :region, [], { include_blank: "Pick a country above" }, { data: { dynamic_select_target: "select" } } %>
+        <% end %>
+      <% end %>
+
+  - name: Updating a Container
+    description: The server can update any element, not only a select. This example's endpoint answers with a summary of the country.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= ui.dynamic_select url: ui_dynamic_select_country_path, param: :country_code do %>
+          <%= f.select :destination, [["Japan", "JP"], ["Brazil", "BR"], ["Norway", "NO"], ["Kenya", "KE"]],
+                       { include_blank: "Select a country…" }, { data: { action: "change->dynamic-select#change" } } %>
+          <div class="rounded-card border border-border p-4" data-dynamic-select-target="container">
+            <p class="text-sm text-muted-foreground">Pick a country to see its details.</p>
+          </div>
+        <% end %>
+      <% end %>
+
+  - name: Filling a Title
+    description: The chosen option's label fills the title field, unless something is typed there already. No request is made.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= ui.dynamic_select do %>
+          <%= f.select :page_id, [["Welcome to Lisbon", 1], ["Packing list", 2], ["Emergency contacts", 3]],
+                       { include_blank: "Select a page…" }, { label: "Page", data: { action: "change->dynamic-select#fillTitle" } } %>
+          <%= f.text_field :card_title, hint: "Filled from the page unless you type your own", data: { dynamic_select_target: "title" } %>
+        <% end %>
+      <% end %>
+
+  - name: On the Form Itself
+    description: Without the wrapper, put the controller and its values on the form.
+    code: |
+      <%= form_with url: root_path, data: { controller: "dynamic-select", dynamic_select_url_value: states_path, dynamic_select_param_value: "country_code" } do |f| %>
+        <%= f.select :home_country, [["United States", "US"], ["Canada", "CA"], ["Germany", "DE"]],
+                     { include_blank: "Select a country…" }, { data: { action: "change->dynamic-select#change" } } %>
+        <%= f.select :home_state, [], { include_blank: "Select a country first" }, { data: { dynamic_select_target: "select" } } %>
+      <% end %>

@@ -33,6 +33,9 @@ Rails.application.routes.draw do
     get "clipboard"
     get "dialog"
     get "dropdown"
+    get "dynamic_select"
+    # Stand-in for an app's endpoint in the Dynamic Select examples
+    get "dynamic_select/country"
     get "empty"
     get "flash_message"
     get "group"

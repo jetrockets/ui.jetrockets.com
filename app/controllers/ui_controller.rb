@@ -42,6 +42,9 @@ class UiController < ApplicationController
   def dropdown
   end
 
+  def dynamic_select
+  end
+
   def flash_message
     flash.now[:notice] = "This is a notice message."
     flash.now[:error] = "This is an error message."
