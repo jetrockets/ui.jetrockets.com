@@ -62,6 +62,7 @@ Rails.application.routes.draw do
     get "stat"
     get "list"
     get "navbar"
+    get "nested_form"
 
     namespace :kit do
       get "/", action: :index, as: :index

@@ -1,0 +1,364 @@
+name: NestedForm
+description: Add and remove rows of nested fields for a model with accepts_nested_attributes_for. New rows come from a template, removed saved rows are flagged with _destroy.
+
+preview: |
+  <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Lisbon"), Docs::Stop.new(id: 2, city: "Porto")]) %>
+  <%= form_with model: trip, scope: :trip, url: root_path do |f| %>
+    <%= ui.nested_form do %>
+      <%= ui.nested_form_template do %>
+        <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+          <%= ui.nested_form_item new_record: true do %>
+            <%= stop.text_field :city, label: false, placeholder: "City" %>
+            <%= ui.nested_form_remove %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= f.fields_for :stops do |stop| %>
+        <%= ui.nested_form_item do %>
+          <%= stop.text_field :city, label: false, placeholder: "City" %>
+          <%= stop.hidden_field :_destroy %>
+          <%= ui.nested_form_remove %>
+        <% end %>
+      <% end %>
+
+      <%= ui.nested_form_add "Add stop" %>
+    <% end %>
+  <% end %>
+
+usage: |
+  <%# class Trip: has_many :stops; accepts_nested_attributes_for :stops, allow_destroy: true %>
+  <%= form_with model: @trip do |f| %>
+    <%= ui.nested_form do %>
+      <%= ui.nested_form_template do %>
+        <%= f.fields_for :stops, Stop.new, child_index: "NEW_RECORD" do |stop| %>
+          <%= render "stop_fields", form: stop %>
+        <% end %>
+      <% end %>
+
+      <%= f.fields_for :stops do |stop| %>
+        <%= render "stop_fields", form: stop %>
+      <% end %>
+
+      <%= ui.nested_form_add "Add stop" %>
+    <% end %>
+  <% end %>
+
+  <%# _stop_fields.html.erb %>
+  <%= ui.nested_form_item new_record: form.object.new_record? do %>
+    <%= form.text_field :city %>
+    <%= form.hidden_field :_destroy %>
+    <%= ui.nested_form_remove %>
+  <% end %>
+
+  <%# TripsController: params.expect(trip: [:name, stops_attributes: [[:id, :city, :_destroy]]]) %>
+
+accepts_html_attributes: true
+
+props:
+  - name: min
+    type: Integer
+    default: "0"
+    description: Rows that cannot be removed. At the minimum the remove buttons are hidden.
+
+  - name: max
+    type: Integer
+    default: "nil"
+    description: Most rows allowed. At the maximum the add button is hidden.
+
+  - name: use_discard
+    type: Boolean
+    default: "false"
+    description: Flag removed saved rows with a `_discard` field instead of `_destroy`, for soft deletion.
+
+  - name: insert_position
+    type: String
+    default: '"beforebegin"'
+    values:
+      - '"beforebegin"'
+      - '"afterend"'
+    description: >-
+      Where a new row goes relative to the add button: before it, or after it for an add button above the rows
+      and the newest row first.
+
+  - name: 'data-nested-form-target="index"'
+    type: Target
+    default: "—"
+    description: Shows the row's number, 1, 2, 3…, renumbered as rows come and go.
+
+  - name: 'data-nested-form-target="position"'
+    type: Target
+    default: "—"
+    description: An input that gets the row's number, so the form saves the order. Works together with Sortable's position target.
+
+  - name: form__nested_content
+    type: Class
+    default: "—"
+    description: >-
+      Wrap a row's fields in an element with this class, and removing a saved row drops them, keeping only the id and
+      `_destroy`. A required field in a removed row then cannot block the form.
+
+  - name: 'data-action="blur->nested-form#removeAssociationIfEmpty"'
+    type: Action
+    default: "—"
+    description: Removes the row when the field is left empty.
+
+  - name: "nested-form:added / nested-form:removed"
+    type: Event
+    default: "—"
+    description: Dispatched on the container after a row is added or removed, with the row as `detail.item`.
+
+slots:
+  - name: nested_form_template
+    component: Ui::NestedForm::TemplateComponent
+    description: >-
+      The fields of a new row, built with `fields_for … child_index: "NEW_RECORD"`. It is never submitted; every
+      added row gets its own index in place of NEW_RECORD.
+    props: []
+
+  - name: nested_form_item
+    component: Ui::NestedForm::ItemComponent
+    description: A row. Saved rows also need the `_destroy` hidden field. Accepts any HTML attributes.
+    props:
+      - name: new_record
+        type: Boolean
+        default: "false"
+        description: A removed new row leaves the page, a removed saved row is hidden and flagged. Pass `form.object.new_record?`.
+
+  - name: nested_form_add
+    component: Ui::NestedForm::AddComponent
+    description: The add button. New rows are inserted next to it.
+    props:
+      - name: variant
+        type: Symbol
+        default: ":secondary"
+        description: Button variant.
+
+  - name: nested_form_remove
+    component: Ui::NestedForm::RemoveComponent
+    description: The remove button of a row, a trash icon unless given content.
+    props:
+      - name: confirm
+        type: String
+        default: "nil"
+        description: Ask first, in the Turbo Confirm dialog.
+
+examples:
+  - name: Minimum and Maximum
+    description: >-
+      At least one stop and at most three: the remove button disappears at one row, the add button at three. The
+      examples use `Docs::Trip`, a stand-in form object shaped like a model with `accepts_nested_attributes_for :stops`.
+    code: |
+      <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Berlin")]) %>
+      <%= form_with model: trip, scope: :weekend, url: root_path do |f| %>
+        <%= ui.nested_form min: 1, max: 3 do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true do %>
+                <%= stop.text_field :city, label: false, placeholder: "City" %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= f.fields_for :stops do |stop| %>
+            <%= ui.nested_form_item do %>
+              <%= stop.text_field :city, label: false, placeholder: "City" %>
+              <%= stop.hidden_field :_destroy %>
+              <%= ui.nested_form_remove %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add stop" %>
+        <% end %>
+      <% end %>
+
+  - name: Numbered Rows
+    code: |
+      <%= form_with model: Docs::Trip.new, scope: :road_trip, url: root_path do |f| %>
+        <%= ui.nested_form do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true, class: "items-center" do %>
+                <span class="w-14 text-sm text-muted-foreground">Stop <span data-nested-form-target="index"></span></span>
+                <%= stop.text_field :city, label: false, placeholder: "City" %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add stop" %>
+        <% end %>
+      <% end %>
+
+  - name: Confirm Before Removing
+    description: The remove button asks first, in the Turbo Confirm dialog.
+    code: |
+      <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Kyoto"), Docs::Stop.new(id: 2, city: "Osaka")]) %>
+      <%= form_with model: trip, scope: :japan, url: root_path do |f| %>
+        <%= ui.nested_form do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true do %>
+                <%= stop.text_field :city, label: false, placeholder: "City" %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= f.fields_for :stops do |stop| %>
+            <%= ui.nested_form_item do %>
+              <%= stop.text_field :city, label: false, placeholder: "City" %>
+              <%= stop.hidden_field :_destroy %>
+              <%= ui.nested_form_remove confirm: "Remove #{stop.object.city} from the trip?" %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add stop" %>
+        <% end %>
+      <% end %>
+
+  - name: Several Fields in a Row
+    description: >-
+      The fields sit in `form__nested_content`, so removing a saved row drops them along with their validation,
+      here the required city, and only the id and `_destroy` are submitted.
+    code: |
+      <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Reykjavík", nights: 2), Docs::Stop.new(id: 2, city: "Vík", nights: 1)]) %>
+      <%= form_with model: trip, scope: :iceland, url: root_path do |f| %>
+        <%= ui.nested_form do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true do %>
+                <div class="form__nested_content">
+                  <%= stop.text_field :city, required: true %>
+                  <%= stop.number_field :nights, min: 1, group_html: { class: "flex-none w-24" } %>
+                </div>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= f.fields_for :stops do |stop| %>
+            <%= ui.nested_form_item do %>
+              <div class="form__nested_content">
+                <%= stop.text_field :city, required: true %>
+                <%= stop.number_field :nights, min: 1, group_html: { class: "flex-none w-24" } %>
+              </div>
+              <%= stop.hidden_field :_destroy %>
+              <%= ui.nested_form_remove %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add stop" %>
+        <% end %>
+      <% end %>
+
+  - name: Choices in Each Row
+    description: >-
+      A row can hold a Choices select. It is set up in rows added from the template too, since its Stimulus controller
+      connects to every new row.
+    code: |
+      <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Paris")]) %>
+      <% cities = %w[Amsterdam Barcelona Berlin Lisbon Paris Prague Rome Vienna] %>
+      <%= form_with model: trip, scope: :interrail, url: root_path do |f| %>
+        <%= ui.nested_form do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true do %>
+                <%= stop.choices :city, cities, { include_blank: "Select a city…" }, { label: false } %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= f.fields_for :stops do |stop| %>
+            <%= ui.nested_form_item do %>
+              <%= stop.choices :city, cities, { include_blank: "Select a city…" }, { label: false } %>
+              <%= stop.hidden_field :_destroy %>
+              <%= ui.nested_form_remove %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add stop" %>
+        <% end %>
+      <% end %>
+
+  - name: Newest Row First
+    description: 'With the add button above the rows, `insert_position: "afterend"` puts each new row right under it.'
+    code: |
+      <%= form_with model: Docs::Trip.new, scope: :wishlist, url: root_path do |f| %>
+        <%= ui.nested_form insert_position: "afterend" do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true do %>
+                <%= stop.text_field :city, label: false, placeholder: "A city you want to see" %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add city" %>
+        <% end %>
+      <% end %>
+
+  - name: Discard Instead of Destroy
+    description: With `use_discard`, a removed saved row sets `_discard` rather than `_destroy`, for a model that soft-deletes.
+    code: |
+      <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Prague"), Docs::Stop.new(id: 2, city: "Vienna")]) %>
+      <%= form_with model: trip, scope: :central_europe, url: root_path do |f| %>
+        <%= ui.nested_form use_discard: true do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.nested_form_item new_record: true do %>
+                <%= stop.text_field :city, label: false, placeholder: "City" %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= f.fields_for :stops do |stop| %>
+            <%= ui.nested_form_item do %>
+              <%= stop.text_field :city, label: false, placeholder: "City" %>
+              <%= stop.hidden_field :_discard %>
+              <%= ui.nested_form_remove %>
+            <% end %>
+          <% end %>
+
+          <%= ui.nested_form_add "Add stop" %>
+        <% end %>
+      <% end %>
+
+  - name: Sortable Rows
+    description: >-
+      Rows can also be dragged with Sortable. The position field is a target of both controllers, so it is renumbered
+      after a drag, an add and a remove.
+    code: |
+      <% trip = Docs::Trip.new(stops: [Docs::Stop.new(id: 1, city: "Rome", position: 1), Docs::Stop.new(id: 2, city: "Florence", position: 2), Docs::Stop.new(id: 3, city: "Venice", position: 3)]) %>
+      <%= form_with model: trip, scope: :italy, url: root_path do |f| %>
+        <%= ui.nested_form do %>
+          <%= ui.nested_form_template do %>
+            <%= f.fields_for :stops, Docs::Stop.new, child_index: "NEW_RECORD" do |stop| %>
+              <%= ui.sortable_item as: :nested_form_item, new_record: true, class: "items-center" do %>
+                <%= ui.sortable_handle %>
+                <%= stop.number_field :position, label: false, readonly: true, group_html: { class: "flex-none w-16" }, data: { sortable_target: "position", nested_form_target: "position" } %>
+                <%= stop.text_field :city, label: false, placeholder: "City" %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <%= ui.sortable class: "flex flex-col gap-3" do %>
+            <%= f.fields_for :stops do |stop| %>
+              <%= ui.sortable_item as: :nested_form_item, class: "items-center" do %>
+                <%= ui.sortable_handle %>
+                <%= stop.number_field :position, label: false, readonly: true, group_html: { class: "flex-none w-16" }, data: { sortable_target: "position", nested_form_target: "position" } %>
+                <%= stop.text_field :city, label: false, placeholder: "City" %>
+                <%= stop.hidden_field :_destroy %>
+                <%= ui.nested_form_remove %>
+              <% end %>
+            <% end %>
+
+            <%= ui.nested_form_add "Add stop" %>
+          <% end %>
+        <% end %>
+      <% end %>

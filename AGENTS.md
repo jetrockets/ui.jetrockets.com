@@ -35,7 +35,8 @@ UI components live in `app/components/ui/<name>/`. The main class is `Ui::<Name>
 Components render through the `ui` helper (`app/helpers/ui_helper.rb`), which resolves a helper name by trying:
 
 1. `Ui::<name.camelize>::Component`: `ui.btn` → `Ui::Btn::Component`, `ui.turbo_confirm` → `Ui::TurboConfirm::Component`
-2. `Ui::<first part>::<rest>Component`: `ui.card_header` → `Ui::Card::HeaderComponent`
+2. For a slot of a multi-word block, the longest block name first: `ui.nested_form_item` → `Ui::NestedForm::ItemComponent`
+3. `Ui::<first part>::<rest>Component`: `ui.card_header` → `Ui::Card::HeaderComponent`
 
 Pick a class path one of these maps to, otherwise the helper raises. A leading `String` argument becomes the block content:
 
