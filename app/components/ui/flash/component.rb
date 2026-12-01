@@ -13,15 +13,13 @@ class Ui::Flash::Component < ApplicationComponent
     attrs = {}
     attrs[:data] = {
       controller: "flash",
-      action: "turbo:morph@window->flash#connect"
+      action: "turbo:morph@window->flash#connect",
+      # Always delayed, also when not dismissible: the live region has to reach the
+      # accessibility tree empty, with the message following, or it is not announced.
+      flash_show_delay_value: SHOW_DELAY
     }
 
-    if @dismissible
-      attrs[:data].merge!({
-        flash_dismiss_after_value: DISMISS_AFTER,
-        flash_show_delay_value: SHOW_DELAY
-      })
-    end
+    attrs[:data][:flash_dismiss_after_value] = DISMISS_AFTER if @dismissible
 
     attrs
   end
