@@ -101,6 +101,10 @@ crumb :ui_form_builders_choices do
   link "Choices", ui_form_builders_choices_path
 end
 
+crumb :ui_form_builders_tag_input do
+  link "Tag Input", ui_form_builders_tag_input_path
+end
+
 crumb :ui_form_builders_checkbox do
   link "Checkbox", ui_form_builders_checkbox_path
 end
