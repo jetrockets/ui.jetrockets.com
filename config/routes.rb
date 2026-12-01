@@ -68,6 +68,7 @@ Rails.application.routes.draw do
       get "text_area"
       get "select"
       get "choices"
+      get "tag_input"
       get "checkbox"
       get "radio_button"
       get "toggler"

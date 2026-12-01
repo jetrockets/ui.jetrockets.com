@@ -36,6 +36,10 @@ module FormBuilders
       Fields::Choices.new(self, method, choices, options, html_options).render
     end
 
+    def tag_input(method, options = {})
+      Fields::TagInput.new(self, method, options).render
+    end
+
     def check_box(method, options = {}, checked_value = "1", unchecked_value = "0")
       Fields::CheckBox.new(self, method, options, checked_value, unchecked_value).render
     end

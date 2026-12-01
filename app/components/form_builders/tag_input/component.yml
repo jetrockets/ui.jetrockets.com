@@ -1,0 +1,151 @@
+name: TagInput
+description: Tag field with suggestions, built on Tagify. Looks like the Choices multiselect, but any text can become a tag.
+
+preview: |
+  <%= form_with url: root_path do |f| %>
+    <%= f.tag_input :stack, value: "Rails, Hotwire", placeholder: "Add a technology",
+                    whitelist: %w[Rails Hotwire Turbo Stimulus Tailwind React Svelte Python] %>
+  <% end %>
+
+usage: |
+  <%= form_with model: @post do |f| %>
+    <%= f.tag_input :tags %>
+    <%= f.tag_input :stack, whitelist: %w[Rails Hotwire Turbo], max_tags: 5 %>
+    <%= f.tag_input :countries, suggestions_url: countries_path, enforce_whitelist: true %>
+  <% end %>
+
+accepts_html_attributes: true
+
+props:
+  - name: whitelist
+    type: Array
+    default: "nil"
+    description: Suggestions shown in the dropdown when the field is focused and as you type.
+
+  - name: enforce_whitelist
+    type: Boolean
+    default: "false"
+    description: Accept only tags from the suggestions (`whitelist` or `suggestions_url`). Without it, any text becomes a tag on Enter or comma.
+
+  - name: max_tags
+    type: Integer
+    default: "nil"
+    description: Maximum number of tags. Further tags are not added.
+
+  - name: suggestions_url
+    type: String
+    default: "nil"
+    description: >-
+      URL that returns suggestions as JSON, requested with `?q=` as you type. Items are strings or
+      `{ value:, label: }` objects; for an object the tag shows `label` and the form submits `value`.
+
+  - name: value
+    type: String | Array
+    default: "attribute value"
+    description: >-
+      Initial tags, comma-separated or as an array. Defaults to the attribute on the form object.
+      The form submits the tags as one comma-separated string, e.g. `Rails,Hotwire`.
+
+  - name: placeholder
+    type: String
+    default: "nil"
+    description: Text shown while the field has no tags.
+
+  - name: size
+    type: Symbol
+    default: ":md"
+    values:
+      - ":sm"
+      - ":md"
+      - ":lg"
+    description: Size of the field.
+
+  - name: label
+    type: String | false
+    default: "humanized attribute name"
+    description: "Custom label text. Set to `false` to hide the label."
+
+  - name: hint
+    type: String
+    default: "nil"
+    description: Helper text displayed below the field.
+
+  - name: error
+    type: String
+    default: "nil"
+    description: Custom error message. ActiveRecord errors are displayed automatically.
+
+  - name: required
+    type: Boolean
+    default: "auto"
+    description: Marks the field as required. Detected from presence validators on the model.
+
+  - name: disabled
+    type: Boolean
+    default: "false"
+    description: Shows the tags but does not allow adding or removing them.
+
+examples:
+  - name: Basic Tag Input
+    description: Type and press Enter or comma to add a tag.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :tags, placeholder: "Add tags" %>
+      <% end %>
+
+  - name: With Suggestions
+    description: Suggestions appear when the field is focused. Text that is not in the list still becomes a tag.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :stack, whitelist: %w[Rails Hotwire Turbo Stimulus Tailwind React Svelte Python], placeholder: "Add a technology" %>
+      <% end %>
+
+  - name: Only From the List
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :departments, whitelist: %w[Design Frontend Backend DevOps QA], enforce_whitelist: true, hint: "Pick from the list" %>
+      <% end %>
+
+  - name: Limited Number of Tags
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :skills, value: "Ruby, SQL", max_tags: 3, hint: "Up to 3 skills" %>
+      <% end %>
+
+  - name: Remote Suggestions
+    description: Suggestions are loaded from `suggestions_url` as you type. The tag shows the country name, the form submits its code.
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :countries, suggestions_url: countries_path, enforce_whitelist: true, placeholder: "Start typing a country" %>
+      <% end %>
+
+  - name: Tag Input Sizes
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :large_field, size: :lg, value: "Large" %>
+        <%= f.tag_input :default_field, value: "Default" %>
+        <%= f.tag_input :small_field, size: :sm, value: "Small" %>
+      <% end %>
+
+  - name: Custom Label
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :keywords, label: "SEO keywords" %>
+        <%= f.tag_input :no_label, label: false, placeholder: "Field without a label" %>
+      <% end %>
+
+  - name: Disabled State
+    code: |
+      <%= form_with url: root_path do |f| %>
+        <%= f.tag_input :locked_tags, value: "Archived, Read only", disabled: true %>
+      <% end %>
+
+  - name: Validation
+    description: ActiveRecord errors are displayed automatically. You can also set custom error messages.
+    code: |
+      <% user = User.new %>
+      <% user.errors.add(:skills, "can't be blank") %>
+      <%= form_with model: user, url: root_path do |f| %>
+        <%= f.tag_input :skills %>
+        <%= f.tag_input :skills, error: "This field has a custom error" %>
+      <% end %>

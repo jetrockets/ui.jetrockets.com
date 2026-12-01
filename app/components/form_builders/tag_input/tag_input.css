@@ -1,0 +1,206 @@
+/*
+ * Tagify, restyled to look like the Choices multiselect (app/assets/stylesheets/vendors/choices.css).
+ *
+ * Not in @layer on purpose: tagify.css is unlayered, and a layered rule always loses to an unlayered
+ * one. Tagify copies the input's classes onto its <tags> wrapper, so `.tagify.tag_input` and the
+ * dropdown's `.tag_input__dropdown` outrank the library's own selectors, whichever file loads first.
+ */
+
+.tagify.tag_input {
+  --tags-border-color: var(--color-input);
+  --tags-hover-border-color: var(--color-input);
+  --tags-focus-border-color: var(--color-input-focus);
+  --tags-disabled-bg: var(--color-muted);
+  --tag-bg: var(--color-muted);
+  --tag-hover: var(--color-muted);
+  --tag-remove-bg: var(--color-muted);
+  --tag-invalid-bg: var(--color-destructive-soft);
+  --tag-invalid-color: var(--color-destructive);
+  --tag-text-color: var(--color-foreground);
+  --tag-border-radius: var(--radius-btn-md);
+  --tag-pad: 4px 4px 4px 10px;
+  --tag-remove-btn-color: currentColor;
+  --tag-remove-btn-bg--hover: currentColor;
+  --input-color: var(--color-foreground);
+  --placeholder-color: var(--color-muted-foreground);
+  --placeholder-color-focus: var(--color-muted-foreground);
+
+  /*
+   * Height and text size follow .form__field (40px, 14px). align-content overrides Tagify's
+   * `baseline`, which pins the row of tags to the top when the field is taller than its content.
+   */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 12px;
+  background-color: var(--color-card);
+  border-radius: var(--radius-field);
+  color: var(--color-foreground);
+  font-size: 14px;
+  line-height: normal;
+  cursor: text;
+}
+
+.tagify.tag_input.tagify--focus {
+  box-shadow: 0 0 0 3px var(--color-ring);
+}
+
+.tagify.tag_input[aria-expanded="true"] {
+  border-radius: var(--radius-dropdown) var(--radius-dropdown) 0 0;
+}
+
+.tagify.tag_input[disabled] {
+  /* No striped readonly tags, and even padding now that the remove button is hidden */
+  --readonly-striped: 0;
+  --tag-pad: 4px 10px;
+
+  background-color: var(--color-muted);
+  color: var(--color-muted-foreground);
+  filter: none;
+  opacity: 1;
+}
+
+/*
+ * Sizes: the same heights and text as .form__field-lg (48px, 16px) and .form__field-sm (12px).
+ * .form__field-sm asks for 32px but renders at 34px: the forms plugin's vertical padding plus the
+ * text-xs line height outgrow min-h-8. 34px keeps the two fields level.
+ */
+
+.tagify.tag_input.tag_input-sm {
+  --tag-pad: 2px 4px 2px 8px;
+
+  min-height: 34px;
+  padding-block: 2px;
+  font-size: 12px;
+}
+
+.tagify.tag_input.tag_input-sm[disabled] {
+  --tag-pad: 2px 8px;
+}
+
+.tagify.tag_input.tag_input-sm .tagify__tag__removeBtn {
+  margin-inline-end: 8px;
+}
+
+.tagify.tag_input.tag_input-lg {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+/* The errored state, the same as .form__field-errored */
+
+.tagify.tag_input.tag_input-errored {
+  --tags-border-color: var(--color-destructive);
+  --tags-hover-border-color: var(--color-destructive);
+  --tags-focus-border-color: var(--color-destructive);
+  --input-color: var(--color-destructive-soft-foreground);
+
+  background-color: var(--color-destructive-soft);
+  color: var(--color-destructive-soft-foreground);
+}
+
+.tagify.tag_input.tag_input-errored.tagify--focus {
+  box-shadow: 0 0 0 3px var(--color-destructive-border);
+}
+
+/*
+ * Tagify moves the original input off-screen. Keep it in place under the field instead, with no
+ * size, so the browser can anchor the validation bubble of a `required` field to it.
+ */
+.tagify.tag_input + input {
+  position: static !important;
+  left: auto !important;
+  transform: none !important;
+  display: block;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Tags: the same pills as .choices__list--multiple .choices__item */
+
+.tagify.tag_input .tagify__tag {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.tagify.tag_input .tagify__tag > div::before {
+  animation: none;
+}
+
+.tagify.tag_input .tagify__tag:hover:not([readonly]) div::before,
+.tagify.tag_input .tagify__tag:focus div::before {
+  --tag-bg-inset: 0;
+}
+
+.tagify.tag_input .tagify__tag__removeBtn {
+  width: 16px;
+  height: 14px;
+  margin-inline: 0 10px;
+  border-radius: 0;
+  background-color: currentColor;
+  mask: url('/images/icons/x-mark.svg') center / 14px no-repeat;
+  opacity: 0.7;
+}
+
+.tagify.tag_input .tagify__tag__removeBtn::after {
+  content: none;
+}
+
+.tagify.tag_input .tagify__tag__removeBtn:hover {
+  background-color: currentColor;
+  color: inherit;
+  opacity: 1;
+}
+
+.tagify.tag_input .tagify__input {
+  margin: 0;
+  padding: 0;
+}
+
+/* Dropdown: Tagify appends it to <body>, outside the field, so it carries its own class */
+
+.tagify__dropdown.tag_input__dropdown {
+  border-top: 0;
+}
+
+.tagify__dropdown.tag_input__dropdown .tagify__dropdown__wrapper {
+  max-height: 320px;
+  overflow-y: auto;
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-input);
+  border-radius: 0 0 var(--radius-dropdown) var(--radius-dropdown);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.tagify__dropdown.tag_input__dropdown .tagify__dropdown__item {
+  margin: 0;
+  padding: 10px;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tagify__dropdown.tag_input__dropdown .tagify__dropdown__item--active {
+  background-color: var(--color-muted);
+  color: var(--color-foreground);
+}
+
+.tagify__dropdown.tag_input__dropdown-sm .tagify__dropdown__item {
+  font-size: 12px;
+}
+
+.tagify__dropdown.tag_input__dropdown-lg .tagify__dropdown__item {
+  font-size: 16px;
+}

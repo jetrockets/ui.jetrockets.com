@@ -38,6 +38,12 @@ module FormBuilders
       end
     end
 
+    def tag_input(method, options = {})
+      create_form_group(method, options) do
+        super(method, extract_field_options(options))
+      end
+    end
+
     # Group container for form elements
     def group(options = {}, &block)
       Fields::Group.new(self, nil, options, &block).render
