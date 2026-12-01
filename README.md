@@ -6,11 +6,10 @@ A comprehensive Rails 8 component library built with ViewComponent, TailwindCSS 
 
 ### Requirements
 
-- **Ruby** 3.4.4+
+- **Ruby** 3.4+
 - **Rails** 8.1+
-- **Node.js** 18+
-- **ViewComponent** gem
-- **TailwindCSS** 4.0
+- **Node.js** 22+
+- **Yarn** Classic
 
 ### Installation
 
@@ -44,11 +43,12 @@ Each component follows a consistent pattern:
 
 ```
 app/components/ui/[component_name]/
-├── component.rb          # Main component class
-├── component.html.erb    # Template (when needed)
-├── component.css         # Component-specific styles
-├── component_controller.js # Stimulus controller (when needed)
-└── [nested_components]/  # Sub-components
+├── component.rb                  # Main component class
+├── component.html.erb            # Template (when needed)
+├── [component_name].css          # Component-specific styles
+├── [component_name]_controller.js # Stimulus controller (when needed)
+├── component.yml                 # Docs: props, slots, examples
+└── [slot]_component.rb           # Sub-components
 ```
 
 ### Key Features
@@ -71,7 +71,7 @@ end
 Components are namespaced under the `Ui::` module:
 
 ```ruby
-class Ui::Button::Component < ApplicationComponent
+class Ui::Btn::Component < ApplicationComponent
   def initialize(variant: :default, size: :md, **options)
     @variant = variant
     @size = size
@@ -166,7 +166,7 @@ end
 ### Styling Guidelines
 - Use TailwindCSS utilities for basic styling
 - Create component-specific CSS for complex interactions
-- Follow BEM-like naming for component CSS classes
+- Follow the BEM naming in [docs/bem.md](docs/bem.md) for component CSS classes
 - Maintain responsive design principles
 
 ## 🔧 Development Commands
@@ -198,28 +198,10 @@ bundle exec erb_lint         # ERB template linting
 
 ```
 app/
-├── components/ui/           # UI Components library
-│   ├── accordion/          # Accordion component
-│   ├── alert/              # Alert component
-│   ├── avatar/             # Avatar component
-│   ├── badge/              # Badge component
-│   ├── btn/                # Button component
-│   ├── card/               # Card component with sub-components
-│   ├── clipboard/          # Clipboard component
-│   ├── dialog/             # Dialog component (modal + drawer, unlimited nesting)
-│   ├── dropdown/           # Dropdown component with sub-components
-│   ├── empty/              # Empty state component with sub-components
-│   ├── flash/              # Flash message component
-│   ├── group/              # Button group component
-│   ├── header/             # Page header component with sub-components
-│   ├── icon/               # Icon component
-│   ├── pagy/               # Pagination component
-│   ├── popover/            # Popover component with sub-components
-│   ├── spinner/            # Loading spinner component
-│   ├── table/              # Table component with sub-components
-│   ├── tabs/               # Tabs component
-│   ├── tooltip/            # Tooltip component
-│   └── turbo_confirm/      # Turbo confirmation component
+├── components/ui/           # UI component library (one folder per component)
+│   ├── btn/                # Each component: component.rb, component.yml, styles,
+│   ├── card/               # *_component.rb sub-components, and a Stimulus
+│   └── .../                # controller when interactive
 ├── assets/
 │   ├── controllers/        # Stimulus controllers
 │   ├── entrypoints/        # Vite entry points
@@ -227,6 +209,8 @@ app/
 └── views/
     └── layouts/            # Application layouts
 ```
+
+Browse `app/components/ui/` for the full set of components, or see the live docs under `/ui`.
 
 ## 🎯 Key Technologies
 
