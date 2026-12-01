@@ -26,18 +26,34 @@
       <%= ui.sidebar_link "Breadcrumbs", url: ui_breadcrumbs_path %>
       <%= ui.sidebar_link "Button", url: ui_button_path %>
       <%= ui.sidebar_link "Card", url: ui_card_path %>
+      <%= ui.sidebar_link disabled: true do %>
+        Charts
+        <%= ui.badge "Soon", size: :xs, variant: :info %>
+      <% end %>
       <%= ui.sidebar_link "Chat", url: ui_chat_path %>
       <%= ui.sidebar_link "Clipboard", url: ui_clipboard_path %>
       <%= ui.sidebar_link "Dialog", url: ui_dialog_path %>
       <%= ui.sidebar_link "Divider", url: ui_divider_path %>
       <%= ui.sidebar_link "Dropdown", url: ui_dropdown_path %>
+      <%= ui.sidebar_link disabled: true do %>
+        Dynamic Select
+        <%= ui.badge "Soon", size: :xs, variant: :info %>
+      <% end %>
       <%= ui.sidebar_link "Empty", url: ui_empty_path %>
       <%= ui.sidebar_link "Flash Message", url: ui_flash_message_path %>
       <%= ui.sidebar_link "Group", url: ui_group_path %>
       <%= ui.sidebar_link "Header", url: ui_header_path %>
       <%= ui.sidebar_link "Icon", url: ui_icon_path %>
+      <%= ui.sidebar_link disabled: true do %>
+        Lexical WYSIWYG
+        <%= ui.badge "Soon", size: :xs, variant: :info %>
+      <% end %>
       <%= ui.sidebar_link "List", url: ui_list_path %>
       <%= ui.sidebar_link "Navbar", url: ui_navbar_path %>
+      <%= ui.sidebar_link disabled: true do %>
+        Nested Fields
+        <%= ui.badge "Soon", size: :xs, variant: :info %>
+      <% end %>
       <%= ui.sidebar_link "Pagy", url: ui_pagy_path %>
       <%= ui.sidebar_link "Popover", url: ui_popover_path %>
       <%= ui.sidebar_link "Sidebar", url: ui_sidebar_path %>
@@ -92,19 +108,6 @@
         <%= ui.badge "Deprecated", size: :xs, variant: :warning %>
       <% end %>
       <%= ui.sidebar_link "File Uploader", url: ui_form_builders_uploader_path %>
-    <% end %>
-  <% end %>
-
-  <%= ui.sidebar_section do %>
-    <%= ui.sidebar_title do %>
-      Plugins
-      <%= ui.badge "Coming Soon", size: :xs, variant: :info %>
-    <% end %>
-    <%= ui.sidebar_menu do %>
-      <%= ui.sidebar_link "Charts", disabled: true %>
-      <%= ui.sidebar_link "Dynamic Select", disabled: true %>
-      <%= ui.sidebar_link "Lexical WYSIWYG", disabled: true %>
-      <%= ui.sidebar_link "Nested Fields", disabled: true %>
     <% end %>
   <% end %>
 <% end %>

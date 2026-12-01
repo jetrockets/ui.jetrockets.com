@@ -75,7 +75,9 @@ Pages are not generated from `component.yml`. Documenting a new component takes:
 3. A view, `app/views/ui/<name>.html.erb` or `app/views/ui/form_builders/<name>.html.erb`, built from the `render_component_*` helpers in `ComponentDocsHelper` (`app/helpers/component_docs_helper.rb`).
 4. A breadcrumb in `config/breadcrumbs.rb` (the view calls `breadcrumb :ui_<name>`) and a link in `app/views/layouts/shared/_sidebar.html.erb`.
 
-`preview`, `usage` and `examples` in `component.yml` are rendered as **inline ERB** on the docs page, so keep them runnable, not pseudocode. The same files feed the VS Code extension described at `/ui/vscode`. Shape:
+`preview`, `usage` and `examples` in `component.yml` are rendered as **inline ERB** on the docs page, so keep them runnable, not pseudocode. The same files feed the VS Code extension described at `/ui/vscode`.
+
+List every package a component imports beyond Rails, Turbo and Stimulus under `dependencies` (`npm:` and `gem:` names only). The docs page shows them above the usage code, with the versions read from `package.json` and the bundle. Shape:
 
 ```yaml
 name: ComponentName
@@ -85,6 +87,9 @@ preview: |
 usage: |
   <%= ui.component_name("text", variant: :default) %>
 accepts_html_attributes: true
+dependencies:
+  npm: ["sortablejs"]
+  gem: ["pagy"]
 content:
   description: What the block accepts
 props:

@@ -13,6 +13,10 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - stimulus-use
+
 content: false
 
 props:

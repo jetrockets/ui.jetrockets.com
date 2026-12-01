@@ -18,6 +18,11 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - "@floating-ui/dom"
+    - stimulus-use
+
 content:
   description: "Text or HTML. Alternative to passing text as first argument."
 

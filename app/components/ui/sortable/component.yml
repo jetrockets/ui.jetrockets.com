@@ -23,6 +23,11 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - sortablejs
+    - "@rails/request.js"
+
 content:
   description: "sortable_item components. Anything else inside the list stays in place and is never dragged."
 

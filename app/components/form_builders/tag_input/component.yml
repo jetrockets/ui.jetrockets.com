@@ -16,6 +16,10 @@ usage: |
 
 accepts_html_attributes: true
 
+dependencies:
+  npm:
+    - "@yaireo/tagify"
+
 props:
   - name: whitelist
     type: Array
