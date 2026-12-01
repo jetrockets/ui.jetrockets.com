@@ -65,6 +65,10 @@ crumb :ui_dropdown do
   link "Dropdown", ui_dropdown_path
 end
 
+crumb :ui_dynamic_select do
+  link "Dynamic Select", ui_dynamic_select_path
+end
+
 crumb :ui_empty do
   link "Empty", ui_empty_path
 end

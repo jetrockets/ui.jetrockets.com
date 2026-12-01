@@ -1,0 +1,26 @@
+<% if @container.present? %>
+  <%= turbo_stream.update @container do %>
+    <% if @country %>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
+        <div>
+          <dt class="text-muted-foreground">Country</dt>
+          <dd class="font-medium"><%= @country.emoji_flag %> <%= @country.common_name %></dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground">Region</dt>
+          <dd class="font-medium"><%= @country.subregion.presence || @country.region %></dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground">Currency</dt>
+          <dd class="font-medium"><%= @country.currency_code %></dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground">Calling code</dt>
+          <dd class="font-medium">+<%= @country.country_code %></dd>
+        </div>
+      </dl>
+    <% else %>
+      <p class="text-sm text-muted-foreground">Pick a country to see its details.</p>
+    <% end %>
+  <% end %>
+<% end %>

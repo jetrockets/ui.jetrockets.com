@@ -1,0 +1,7 @@
+<%# Answers the dynamic-select controller: `target` is the id of the select to refill %>
+<% if target.present? %>
+  <%= turbo_stream.update target do %>
+    <option value=""><%= country ? "Select a state…" : "Select a country first" %></option>
+    <%= options_for_select(states_for_select(country)) %>
+  <% end %>
+<% end %>

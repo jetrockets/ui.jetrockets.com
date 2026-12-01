@@ -1,0 +1,33 @@
+<% set_meta_tags(
+  title: "Dynamic Select - Rails UI Components",
+  description: "Reload part of a form when a field changes: dependent selects and details, answered with a Turbo Stream.",
+  keywords: "Rails, UI Components, Dynamic Select, Dependent Select, Cascading Select, Turbo Stream"
+) %>
+<% breadcrumb :ui_dynamic_select %>
+
+<%= ui.header do %>
+  <%= ui.header_heading do %>
+    <%= ui.header_title "Dynamic Select" %>
+    <%= ui.header_subtitle "Reload part of a form when a field changes, answered with a Turbo Stream." %>
+  <% end %>
+  <%= ui.header_actions do %>
+    <%= ui.btn "View on GitHub", url: "https://github.com/jetrockets/ui.jetrockets.com/tree/main/app/components/ui/dynamic_select", variant: :secondary, target: "_blank", rel: "noopener noreferrer" %>
+  <% end %>
+<% end %>
+
+<article class="flex flex-col gap-12">
+  <%= render_component_preview("dynamic_select") %>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="h3">Usage</h2>
+    <%= render_component_usage("dynamic_select") %>
+  </section>
+
+  <%= render_content_info("dynamic_select") %>
+  <%= render_props_table("dynamic_select") %>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="h3">Examples</h2>
+    <%= render_component_examples("dynamic_select") %>
+  </section>
+</article>
