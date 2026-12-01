@@ -1,0 +1,20 @@
+@reference "~/entrypoints/tailwind.css";
+
+@layer components {
+  .nested_form {
+    @apply flex flex-col gap-3;
+  }
+
+  /* A row: its fields, then the remove button lined up with the inputs */
+  .form__nested_fields {
+    @apply flex items-end gap-2;
+  }
+
+  .form__nested_content {
+    @apply flex flex-1 items-end gap-2;
+  }
+
+  .nested_form__add {
+    @apply flex;
+  }
+}

@@ -118,4 +118,7 @@ class UiController < ApplicationController
 
   def navbar
   end
+
+  def nested_form
+  end
 end

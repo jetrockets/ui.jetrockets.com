@@ -17,11 +17,25 @@ module UiHelper
 
     private
 
+    # turbo_confirm -> Ui::TurboConfirm::Component, card_header -> Ui::Card::HeaderComponent.
+    # A slot of a multi-word block is tried with the longest block name first:
+    # nested_form_item -> Ui::NestedForm::ItemComponent before Ui::Nested::FormItemComponent.
     def resolve_component(name)
-      # turbo_confirm -> try Ui::TurboConfirm::Component first, then Ui::Turbo::ConfirmComponent
       parts = name.to_s.split("_")
       "Ui::#{name.to_s.camelize}::Component".safe_constantize ||
+        multi_word_block_component(parts) ||
         "Ui::#{parts.first.camelize}::#{parts.drop(1).map(&:camelize).join}Component".constantize
+    end
+
+    def multi_word_block_component(parts)
+      (parts.size - 1).downto(2).each do |split|
+        block = parts.take(split).join("_").camelize
+        slot = parts.drop(split).map(&:camelize).join
+        component = "Ui::#{block}::#{slot}Component".safe_constantize
+        return component if component
+      end
+
+      nil
     end
   end
 end

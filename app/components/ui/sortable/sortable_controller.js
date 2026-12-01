@@ -86,9 +86,10 @@ export default class SortableController extends Controller {
     this.#renumber()
   }
 
-  // Position inputs count from 1, in the order the items now stand.
+  // Position inputs count from 1, in the order the items now stand. Hidden items are skipped: a row
+  // Nested Form removed stays in the list, hidden, until the form is saved.
   #renumber () {
-    this.itemTargets.forEach((item, index) => {
+    this.itemTargets.filter((item) => !item.hidden && item.style.display !== 'none').forEach((item, index) => {
       this.positionTargets
         .filter((input) => item.contains(input))
         .forEach((input) => { input.value = index + 1 })

@@ -1,0 +1,34 @@
+<% set_meta_tags(
+  title: "Nested Form - Rails UI Components",
+  description: "Add and remove rows of nested fields for accepts_nested_attributes_for, with limits, numbering and confirmation.",
+  keywords: "Rails, UI Components, Nested Form, Nested Attributes, fields_for, accepts_nested_attributes_for"
+) %>
+<% breadcrumb :ui_nested_form %>
+
+<%= ui.header do %>
+  <%= ui.header_heading do %>
+    <%= ui.header_title "Nested Form" %>
+    <%= ui.header_subtitle "Add and remove rows of nested fields for accepts_nested_attributes_for." %>
+  <% end %>
+  <%= ui.header_actions do %>
+    <%= ui.btn "View on GitHub", url: "https://github.com/jetrockets/ui.jetrockets.com/tree/main/app/components/ui/nested_form", variant: :secondary, target: "_blank", rel: "noopener noreferrer" %>
+  <% end %>
+<% end %>
+
+<article class="flex flex-col gap-12">
+  <%= render_component_preview("nested_form") %>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="h3">Usage</h2>
+    <%= render_component_usage("nested_form") %>
+  </section>
+
+  <%= render_content_info("nested_form") %>
+  <%= render_props_table("nested_form") %>
+  <%= render_subcomponents_table("nested_form") %>
+
+  <section class="flex flex-col gap-6">
+    <h2 class="h3">Examples</h2>
+    <%= render_component_examples("nested_form") %>
+  </section>
+</article>

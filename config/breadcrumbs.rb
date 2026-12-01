@@ -205,6 +205,10 @@ crumb :ui_navbar do
   link "Navbar", ui_navbar_path
 end
 
+crumb :ui_nested_form do
+  link "Nested Form", ui_nested_form_path
+end
+
 crumb :ui_chat do
   link "Chat", ui_chat_path
 end
